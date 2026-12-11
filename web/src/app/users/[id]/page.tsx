@@ -103,7 +103,15 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
               </span>
             </div>
           </div>
-          <DayPicker id={id} day={day} today={today} />
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href={`/users/${id}/report?month=${day.slice(0, 7)}`}
+              className="rounded-full border border-primary px-3 py-1.5 text-sm font-bold text-primary hover:bg-primary-soft"
+            >
+              📅 月のレポート
+            </Link>
+            <DayPicker id={id} day={day} today={today} />
+          </div>
         </div>
 
         <section className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">

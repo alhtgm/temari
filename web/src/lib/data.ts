@@ -69,15 +69,18 @@ export async function fetchBlocks(
 /** 体操の回数の1行（利用者・日付ごと）。 */
 export type ExerciseRecord = { user_id: string; date: string; exercises: number };
 
-/** [from]〜[to] の日の体操の回数（全員分）。 */
-export async function fetchExercisesRange(supabase: Client, from: string, to: string): Promise<ExerciseRecord[]> {
+/** [from]〜[to] の日の体操の回数。userId を指定すればその人だけ（省くと全員分）。 */
+export async function fetchExercisesRange(
+  supabase: Client,
+  from: string,
+  to: string,
+  userId?: string,
+): Promise<ExerciseRecord[]> {
   const rows: ExerciseRecord[] = [];
   for (let start = 0; ; start += PAGE_SIZE) {
-    const { data, error } = await supabase
-      .from("daily_extras")
-      .select("user_id,date,exercises")
-      .gte("date", from)
-      .lte("date", to)
+    let query = supabase.from("daily_extras").select("user_id,date,exercises").gte("date", from).lte("date", to);
+    if (userId) query = query.eq("user_id", userId);
+    const { data, error } = await query
       .order("user_id")
       .order("date")
       .range(start, start + PAGE_SIZE - 1);

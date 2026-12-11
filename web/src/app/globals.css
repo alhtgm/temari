@@ -58,3 +58,27 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/*
+ * 印刷（月のレポート）: A4 縦 1 枚に収める。
+ * ダークモードで見ていても、紙には白地に黒い文字で出す。
+ */
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  :root {
+    --background: #ffffff;
+    --surface: #ffffff;
+    --foreground: #000000;
+    --muted: #444444;
+    --border: #bbbbbb;
+  }
+  body {
+    /* 達成の日の背景色などを、印刷でも省かずに出す。 */
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

@@ -152,3 +152,53 @@ export function averageByWeekday(days: UserDay[]): { weekday: number; walk: numb
     };
   });
 }
+
+/** 期間の合計と平均（月のレポートで今月と先月を比べるのに使う）。 */
+export type PeriodTotals = {
+  recordedDays: number;
+  achievedDays: number;
+  totalPoints: number;
+  averagePoints: number;
+  totalSteps: number;
+  averageSteps: number;
+  exercises: number;
+};
+
+/**
+ * 1人分の日ごとのまとめから、期間の合計と平均を出す。
+ * 平均は「記録のあった日」で割る（ダッシュボードと同じ考え方）。体操は時間帯の記録が無い日の分も足す。
+ */
+export function periodTotals(days: UserDay[], exercises: ExerciseRecord[]): PeriodTotals {
+  const n = days.length;
+  const totalPoints = days.reduce((s, d) => s + d.total, 0);
+  const totalSteps = days.reduce((s, d) => s + d.steps, 0);
+  return {
+    recordedDays: n,
+    achievedDays: days.filter((d) => d.achieved).length,
+    totalPoints,
+    averagePoints: n ? totalPoints / n : 0,
+    totalSteps,
+    averageSteps: n ? totalSteps / n : 0,
+    exercises: exercises.reduce((s, e) => s + e.exercises, 0),
+  };
+}
+
+/** "2026-12" の形か。 */
+export function isMonth(value: unknown): value is string {
+  return typeof value === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(value);
+}
+
+/** その月の初日と最終日（"2026-12" → ["2026-12-01", "2026-12-31"]）。 */
+export function monthBounds(month: string): { first: string; last: string; days: number } {
+  const [y, m] = month.split("-").map(Number);
+  // Date.UTC の「日 = 0」は前の月の最終日になる。月を 1 つ進めて 0 日を指すと、その月の日数がわかる。
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { first: `${month}-01`, last: `${month}-${String(days).padStart(2, "0")}`, days };
+}
+
+/** 月を n か月ずらす（"2026-01", -1 → "2025-12"）。 */
+export function addMonths(month: string, n: number): string {
+  const [y, m] = month.split("-").map(Number);
+  const d = new Date(Date.UTC(y, m - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+}

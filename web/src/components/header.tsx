@@ -5,6 +5,7 @@ import { signOut } from "@/app/actions";
 const NAV_ITEMS = [
   { key: "users", href: "/", label: "利用者一覧" },
   { key: "dashboard", href: "/dashboard", label: "ダッシュボード" },
+  { key: "export", href: "/export", label: "CSV書き出し" },
 ] as const;
 
 export type NavKey = (typeof NAV_ITEMS)[number]["key"];
