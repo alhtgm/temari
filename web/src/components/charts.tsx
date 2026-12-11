@@ -90,6 +90,64 @@ export function StackedBarChart({ bars, goal }: { bars: Bar[]; goal?: number }) 
   );
 }
 
+/** 割合の棒の1本。value が null の日は「記録なし」として棒を描かない。 */
+export type RateBar = { label: string; sub?: string; value: number | null; title: string };
+
+/**
+ * 割合（0〜100%）の棒グラフ。日ごとの目標達成率に使う。
+ * 50% と 100% に補助線を引く。棒の数が多いときは、文字を間引いて重ならないようにする。
+ */
+export function RateBarChart({ bars }: { bars: RateBar[] }) {
+  const H = 160;
+  const width = 100 / bars.length;
+  // 28 本を超えると文字が重なるので、7 本ごと（週ごと）に1つだけ出す。
+  const labelEvery = bars.length > 31 ? 7 : 1;
+  return (
+    <figure className="w-full">
+      <div className="relative">
+        <svg viewBox={`0 0 100 ${H}`} preserveAspectRatio="none" className="h-44 w-full" role="img"
+          aria-label={bars.map((b) => b.title).join("、")}>
+          {[0.5, 1].map((v) => (
+            <line key={v} x1="0" x2="100" y1={H - v * H} y2={H - v * H} className="stroke-border" strokeWidth="1"
+              strokeDasharray="3 3" vectorEffect="non-scaling-stroke" />
+          ))}
+          {bars.map((bar, i) => {
+            if (bar.value === null) return null;
+            const h = Math.max(bar.value * H, bar.value > 0 ? 1 : 0);
+            return (
+              <rect key={i} x={i * width + width * 0.15} y={H - h} width={width * 0.7} height={h}
+                className="fill-primary" rx="0.5">
+                <title>{bar.title}</title>
+              </rect>
+            );
+          })}
+          <line x1="0" x2="100" y1={H} y2={H} className="stroke-muted" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+        </svg>
+        <span className="absolute -top-2 right-0 text-[10px] text-muted">100%</span>
+        <span className="absolute right-0 text-[10px] text-muted" style={{ top: `calc(50% - 8px)` }}>50%</span>
+      </div>
+      <div className="mt-1 grid text-center text-[11px] leading-tight" style={{ gridTemplateColumns: `repeat(${bars.length}, 1fr)` }}>
+        {bars.map((bar, i) => (
+          <div key={i} className="overflow-hidden">
+            {i % labelEvery === 0 && (
+              <>
+                <div className="font-bold">{bar.label}</div>
+                {bar.sub && <div className="text-muted">{bar.sub}</div>}
+                {labelEvery === 1 && (
+                  <div className="text-muted">{bar.value === null ? "—" : `${Math.round(bar.value * 100)}`}</div>
+                )}
+              </>
+            )}
+          </div>
+        ))}
+      </div>
+      <figcaption className="mt-2 text-xs text-muted">
+        数字は達成率（%）。「—」はその日に記録のあった人がいない日（棒なし）。棒にカーソルを合わせると人数を表示します。
+      </figcaption>
+    </figure>
+  );
+}
+
 function Legend({ swatch, text }: { swatch: React.ReactNode; text: string }) {
   return (
     <span className="flex items-center gap-1.5">

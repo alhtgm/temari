@@ -82,7 +82,7 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 
   return (
     <>
-      <Header staffName={staffName} />
+      <Header staffName={staffName} current="users" />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
         <Link href="/" className="text-sm text-primary hover:underline">
           ← 利用者一覧

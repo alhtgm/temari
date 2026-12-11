@@ -63,7 +63,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Header staffName={staffName} />
+      <Header staffName={staffName} current="users" />
       <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">
         <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="text-2xl font-bold">利用者一覧</h1>

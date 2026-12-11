@@ -1,17 +1,48 @@
 import Link from "next/link";
 import { signOut } from "@/app/actions";
 
-/** どのページにも出す上の帯（アプリ名・スタッフ名・ログアウト）。 */
-export function Header({ staffName }: { staffName: string }) {
+/** 上の帯のメニュー（画面を足したらここに足す）。 */
+const NAV_ITEMS = [
+  { key: "users", href: "/", label: "利用者一覧" },
+  { key: "dashboard", href: "/dashboard", label: "ダッシュボード" },
+] as const;
+
+export type NavKey = (typeof NAV_ITEMS)[number]["key"];
+
+/**
+ * どのページにも出す上の帯（アプリ名・メニュー・スタッフ名・ログアウト）。
+ * current に今の画面を渡すと、そのメニューを強調し、読み上げにも「現在のページ」と伝える。
+ */
+export function Header({ staffName, current }: { staffName: string; current?: NavKey }) {
   return (
-    <header className="sticky top-0 z-10 border-b border-border bg-surface/90 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 font-bold">
-          <span aria-hidden className="text-2xl">
-            🧶
-          </span>
-          <span>てまり スタッフ</span>
-        </Link>
+    <header className="sticky top-0 z-10 border-b border-border bg-surface/90 backdrop-blur print:hidden">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <Link href="/" className="flex items-center gap-2 font-bold">
+            <span aria-hidden className="text-2xl">
+              🧶
+            </span>
+            <span>てまり スタッフ</span>
+          </Link>
+          <nav aria-label="メニュー" className="flex flex-wrap gap-1 text-sm">
+            {NAV_ITEMS.map((item) => {
+              const active = item.key === current;
+              return (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  // 色だけでなく下線と太字でも今の画面を示す。
+                  className={`rounded-lg px-3 py-1.5 ${
+                    active ? "bg-primary-soft font-bold text-primary underline underline-offset-4" : "hover:bg-primary-soft/60"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
         <div className="flex items-center gap-3 text-sm">
           {staffName && <span className="text-muted">{staffName} さん</span>}
           <form action={signOut}>

@@ -36,18 +36,55 @@ export async function fetchUser(supabase: Client, id: string): Promise<AppUser |
   return data as AppUser | null;
 }
 
-/** [from]〜[to] の日の時間帯ごとの記録。userId を指定すればその人だけ。 */
+/**
+ * [from]〜[to] の日の時間帯ごとの記録。userId を指定すればその人だけ。
+ * 長い期間（90 日 × 全員）だと 1,000 行を超えるので、分けて読む。
+ */
 export async function fetchBlocks(
   supabase: Client,
   from: string,
   to: string,
   userId?: string,
 ): Promise<BlockRecord[]> {
-  let query = supabase.from("block_records").select("user_id,date,block,steps,life_seconds").gte("date", from).lte("date", to);
-  if (userId) query = query.eq("user_id", userId);
-  const { data, error } = await query;
-  if (error) throw error;
-  return data as BlockRecord[];
+  const rows: BlockRecord[] = [];
+  for (let start = 0; ; start += PAGE_SIZE) {
+    let query = supabase
+      .from("block_records")
+      .select("user_id,date,block,steps,life_seconds")
+      .gte("date", from)
+      .lte("date", to);
+    if (userId) query = query.eq("user_id", userId);
+    // 分けて読むときに行が抜けたり重なったりしないよう、主キーの順で並べる。
+    const { data, error } = await query
+      .order("user_id")
+      .order("date")
+      .order("block")
+      .range(start, start + PAGE_SIZE - 1);
+    if (error) throw error;
+    rows.push(...(data as BlockRecord[]));
+    if (!data || data.length < PAGE_SIZE) return rows;
+  }
+}
+
+/** 体操の回数の1行（利用者・日付ごと）。 */
+export type ExerciseRecord = { user_id: string; date: string; exercises: number };
+
+/** [from]〜[to] の日の体操の回数（全員分）。 */
+export async function fetchExercisesRange(supabase: Client, from: string, to: string): Promise<ExerciseRecord[]> {
+  const rows: ExerciseRecord[] = [];
+  for (let start = 0; ; start += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("daily_extras")
+      .select("user_id,date,exercises")
+      .gte("date", from)
+      .lte("date", to)
+      .order("user_id")
+      .order("date")
+      .range(start, start + PAGE_SIZE - 1);
+    if (error) throw error;
+    rows.push(...(data as ExerciseRecord[]));
+    if (!data || data.length < PAGE_SIZE) return rows;
+  }
 }
 
 /** 1人の、[fromIso] から [toIso] までの 10 秒ごとの記録（時刻の順）。多いので 1,000 行ずつ分けて読む。 */
