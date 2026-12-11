@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Header, NotStaff } from "@/components/header";
 import { PrintButton } from "@/components/print-button";
-import { formatDateTime, todayInTimeZone } from "@/lib/activity";
+import { formatDateTime, todayInTimeZone, userLabel } from "@/lib/activity";
 import { fetchBlocks, fetchExercisesRange, fetchUser, requireStaff } from "@/lib/data";
 import { addMonths, dateRange, isMonth, monthBounds, periodTotals, toUserDays, type PeriodTotals, type UserDay } from "@/lib/stats";
 
@@ -46,7 +46,7 @@ export default async function ReportPage({ params, searchParams }: PageProps<"/u
   const exerciseOf = new Map(exercises.map((e) => [e.date, e.exercises]));
 
   const [y, m] = month.split("-").map(Number);
-  const name = user.nickname || "（呼び名なし）";
+  const name = userLabel(user);
 
   return (
     <>

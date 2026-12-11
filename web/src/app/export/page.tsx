@@ -1,5 +1,5 @@
 import { Header, NotStaff } from "@/components/header";
-import { addDays, todayInTimeZone } from "@/lib/activity";
+import { addDays, todayInTimeZone, userLabel } from "@/lib/activity";
 import { CSV_HEADER, MAX_EXPORT_DAYS } from "@/lib/csv";
 import { fetchUsers, requireStaff } from "@/lib/data";
 import { addMonths, monthBounds } from "@/lib/stats";
@@ -65,7 +65,7 @@ export default async function ExportPage() {
                 <option value="all">全員（{users.length}人）</option>
                 {users.map((u) => (
                   <option key={u.id} value={u.id}>
-                    {u.nickname || "（呼び名なし）"}
+                    {userLabel(u)}
                   </option>
                 ))}
               </select>

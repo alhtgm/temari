@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { RateBarChart, StackedBarChart, type Bar, type RateBar } from "@/components/charts";
 import { Header, NotStaff } from "@/components/header";
-import { BLOCKS, addDays, formatDateTime, todayInTimeZone, weekdayLabel } from "@/lib/activity";
+import { BLOCKS, addDays, formatDateTime, todayInTimeZone, userLabel, weekdayLabel } from "@/lib/activity";
 import { fetchBlocks, fetchExercisesRange, fetchUsers, requireStaff } from "@/lib/data";
 import {
   DEFAULT_PERIOD,
@@ -174,7 +174,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/dashbo
                           <Td align="right" className="tabular-nums text-muted">{noData ? "—" : i + 1}</Td>
                           <Td>
                             <Link href={`/users/${s.user.id}`} className="font-bold text-primary hover:underline">
-                              {s.user.nickname || "（呼び名なし）"}
+                              {userLabel(s.user)}
                             </Link>
                           </Td>
                           <Td align="right" className="tabular-nums">

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EnmoChart, StackedBarChart, type Bar } from "@/components/charts";
 import { Header, NotStaff } from "@/components/header";
+import { NotesPanel, ProfilePanel } from "@/components/staff-panels";
 import {
   BLOCKS,
   EPOCH_SECONDS,
@@ -15,10 +16,11 @@ import {
   startOfDayIso,
   sumPoints,
   todayInTimeZone,
+  userLabel,
   weekStartOf,
   weekdayLabel,
 } from "@/lib/activity";
-import { fetchBlocks, fetchEpochs, fetchExercises, fetchUser, requireStaff } from "@/lib/data";
+import { fetchBlocks, fetchEpochs, fetchExercises, fetchNotes, fetchUser, requireStaff } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +32,7 @@ export const dynamic = "force-dynamic";
 export default async function UserPage({ params, searchParams }: PageProps<"/users/[id]">) {
   const { id } = await params;
   const query = await searchParams;
-  const { supabase, isStaff, staffName } = await requireStaff();
+  const { supabase, userId, isStaff, staffName } = await requireStaff();
   if (!isStaff) return <NotStaff />;
 
   const today = todayInTimeZone();
@@ -40,10 +42,11 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 
   const user = await fetchUser(supabase, id);
   if (!user) notFound();
-  const [weekBlocks, epochs, exercises] = await Promise.all([
+  const [weekBlocks, epochs, exercises, notes] = await Promise.all([
     fetchBlocks(supabase, weekStart, addDays(weekStart, 6), id),
     fetchEpochs(supabase, id, startOfDayIso(day), startOfDayIso(addDays(day, 1))),
     fetchExercises(supabase, day),
+    fetchNotes(supabase, id),
   ]);
 
   const dayBlocks = weekBlocks.filter((b) => b.date === day);
@@ -88,7 +91,13 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
 
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold">{user.nickname || "（呼び名なし）"}</h1>
+            <h1 className="text-3xl font-bold">
+              {userLabel(user)}
+              {user.profile?.display_name && user.nickname && (
+                <span className="ml-2 text-base font-normal text-muted">（呼び名: {user.nickname}）</span>
+              )}
+              {user.profile?.ended && <span className="ml-2 align-middle text-sm font-bold text-vermilion">■ 利用終了</span>}
+            </h1>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-sm">
               {stale ? (
                 <span className="rounded-full bg-vermilion px-2 py-0.5 text-xs font-bold text-white">⚠ 記録停止の可能性</span>
@@ -150,6 +159,11 @@ export default async function UserPage({ params, searchParams }: PageProps<"/use
         >
           <EnmoChart epochs={epochs} />
         </Card>
+
+        <div className="mt-5 grid gap-5 lg:grid-cols-[2fr_3fr]">
+          <ProfilePanel user={user} />
+          <NotesPanel user={user} notes={notes} today={today} myUid={userId} />
+        </div>
 
         <dl className="mt-5 grid gap-x-6 gap-y-1 rounded-2xl border border-border bg-surface p-4 text-xs text-muted sm:grid-cols-2">
           <div><dt className="inline">利用者ID: </dt><dd className="inline font-mono">{user.id}</dd></div>

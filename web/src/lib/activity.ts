@@ -33,7 +33,19 @@ export const BLOCKS = [
 
 export type BlockKey = (typeof BLOCKS)[number]["key"];
 
-/** Supabase の app_users 表の1行。 */
+/** Supabase の user_profiles 表の1行（スタッフだけが読み書きする利用者の情報）。 */
+export type UserProfile = {
+  user_id: string;
+  /** スタッフ用の表示名（空ならアプリの呼び名を使う）。 */
+  display_name: string;
+  /** 来所する曜日（0 = 日曜 … 6 = 土曜）。 */
+  visit_weekdays: number[];
+  ended: boolean;
+  ended_on: string | null;
+  updated_at: string;
+};
+
+/** Supabase の app_users 表の1行。profile はスタッフ用の情報（まだ登録していなければ null）。 */
 export type AppUser = {
   id: string;
   nickname: string;
@@ -42,7 +54,34 @@ export type AppUser = {
   last_recorded_at: string | null;
   last_synced_at: string;
   created_at: string;
+  profile?: UserProfile | null;
 };
+
+/** 画面に出す名前。スタッフ用の表示名があればそれ、無ければアプリの呼び名。 */
+export function userLabel(user: AppUser): string {
+  return user.profile?.display_name || user.nickname || "（呼び名なし）";
+}
+
+/** 利用終了になっているか。 */
+export function isEnded(user: AppUser): boolean {
+  return Boolean(user.profile?.ended);
+}
+
+/** その日が来所する曜日か（曜日を登録していなければ false）。 */
+export function isVisitDay(user: AppUser, date: string): boolean {
+  const weekday = new Date(`${date}T00:00:00Z`).getUTCDay();
+  return Boolean(user.profile?.visit_weekdays.includes(weekday));
+}
+
+/** 曜日の名前（0 = 日曜）。 */
+export const WEEKDAY_NAMES = ["日", "月", "火", "水", "木", "金", "土"] as const;
+
+/** 来所する曜日を「月・水・金」の形にする（月曜はじまり）。 */
+export function formatVisitDays(weekdays: number[]): string {
+  const order = [1, 2, 3, 4, 5, 6, 0];
+  const text = order.filter((w) => weekdays.includes(w)).map((w) => WEEKDAY_NAMES[w]).join("・");
+  return text || "未登録";
+}
 
 /** Supabase の block_records 表の1行。 */
 export type BlockRecord = {

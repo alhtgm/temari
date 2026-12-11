@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { todayInTimeZone } from "@/lib/activity";
+import { todayInTimeZone, userLabel } from "@/lib/activity";
 import { MAX_EXPORT_DAYS, buildCsv } from "@/lib/csv";
 import { fetchBlocks, fetchExercisesRange, fetchUsers, requireStaff } from "@/lib/data";
 import { dateRange, toUserDays } from "@/lib/stats";
@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
   const exerciseOf = new Map(exercises.map((e) => [`${e.user_id}|${e.date}`, e.exercises]));
   const csv = buildCsv(users, dateRange(from, days), userDays, exerciseOf);
 
-  const who = userId ? (users[0].nickname || "利用者") : "全員";
+  const who = userId ? userLabel(users[0]) : "全員";
   const fileName = `temari_${who}_${from.replaceAll("-", "")}-${to.replaceAll("-", "")}.csv`;
   return new NextResponse(csv, {
     headers: {

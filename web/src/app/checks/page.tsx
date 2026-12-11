@@ -9,6 +9,7 @@ import {
   ago,
   formatDateTime,
   todayInTimeZone,
+  userLabel,
   weekdayLabel,
 } from "@/lib/activity";
 import {
@@ -127,7 +128,7 @@ export default async function ChecksPage({ searchParams }: PageProps<"/checks">)
                   <tr key={d.user.id} className={`border-t border-border ${d.issues > 0 ? "bg-vermilion-soft/30" : ""}`}>
                     <Td>
                       <Link href={`/users/${d.user.id}`} className="font-bold text-primary hover:underline">
-                        {d.user.nickname || "（呼び名なし）"}
+                        {userLabel(d.user)}
                       </Link>
                       <span className="block text-xs text-muted">
                         {d.issues > 0 ? `⚠ 気になる点 ${d.issues}件` : "✓ 問題なし"}
@@ -196,7 +197,7 @@ export default async function ChecksPage({ searchParams }: PageProps<"/checks">)
                 {users.map((u) => (
                   <tr key={u.id} className="border-t border-border">
                     <th scope="row" className="sticky left-0 whitespace-nowrap bg-surface px-2 py-1 text-left font-bold">
-                      {u.nickname || "（呼び名なし）"}
+                      {userLabel(u)}
                     </th>
                     {dates.map((date) => {
                       const c = countsByKey.get(`${u.id}|${date}`);
@@ -221,7 +222,7 @@ export default async function ChecksPage({ searchParams }: PageProps<"/checks">)
         {/* ── 3. 揺れの分布としきい値の試算 ── */}
         <Card
           title="揺れの強さの分布と、家のことのしきい値の試算"
-          note={`歩いていない 10 秒の区切り（5〜24 時）が対象。対象: ${selectedUser ? selectedUser.nickname || "（呼び名なし）" : "全員"}。`}
+          note={`歩いていない 10 秒の区切り（5〜24 時）が対象。対象: ${selectedUser ? userLabel(selectedUser) : "全員"}。`}
         >
           <form action="/checks" method="get" className="mb-4 flex flex-wrap items-end gap-3 text-sm">
             <input type="hidden" name="days" value={period} />
@@ -230,7 +231,7 @@ export default async function ChecksPage({ searchParams }: PageProps<"/checks">)
               <select name="user" defaultValue={selectedUser?.id ?? ""} className="mt-1 block rounded-lg border border-border bg-background px-3 py-2">
                 <option value="">全員</option>
                 {users.map((u) => (
-                  <option key={u.id} value={u.id}>{u.nickname || "（呼び名なし）"}</option>
+                  <option key={u.id} value={u.id}>{userLabel(u)}</option>
                 ))}
               </select>
             </label>

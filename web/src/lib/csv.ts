@@ -11,6 +11,7 @@ export const CSV_HEADER = [
   "日付",
   "曜日",
   "利用者ID",
+  "表示名",
   "呼び名",
   "記録",
   "歩数",
@@ -46,9 +47,9 @@ export function buildCsv(users: AppUser[], dates: string[], days: UserDay[], exe
       const day = byKey.get(key);
       const exerciseCount = exercises.get(key) ?? 0;
       const cells: (string | number)[] = day
-        ? [date, weekdayLabel(date), user.id, user.nickname, "あり", day.steps, day.walk, day.life, day.total, day.goal,
+        ? [date, weekdayLabel(date), user.id, user.profile?.display_name ?? "", user.nickname, "あり", day.steps, day.walk, day.life, day.total, day.goal,
             day.achieved ? "達成" : "", exerciseCount]
-        : [date, weekdayLabel(date), user.id, user.nickname, "なし", "", "", "", "", user.daily_goal, "", exerciseCount];
+        : [date, weekdayLabel(date), user.id, user.profile?.display_name ?? "", user.nickname, "なし", "", "", "", "", user.daily_goal, "", exerciseCount];
       lines.push(cells.map(csvCell).join(","));
     }
   }
