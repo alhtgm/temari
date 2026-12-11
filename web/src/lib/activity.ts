@@ -14,6 +14,9 @@ export const LIFE_SECONDS_PER_POINT = 20;
 /** 「家のこと」と判別する揺れのしきい値（mg）（アプリの SensingConfig.LIFE_ENMO_THRESHOLD_MG）。 */
 export const LIFE_ENMO_THRESHOLD_MG = 25;
 
+/** 10 秒ごとの記録 1 件の長さ（秒）。アプリの SensingConfig.EPOCH_SECONDS と同じ。 */
+export const EPOCH_SECONDS = 10;
+
 /** 最後の記録からこれ以上たったら「記録が止まっているかも」と示す（分）。送る間隔 15 分の 4 倍。 */
 export const STALE_MINUTES = 60;
 

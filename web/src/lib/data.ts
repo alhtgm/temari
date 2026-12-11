@@ -114,3 +114,28 @@ export async function fetchExercises(supabase: Client, date: string): Promise<Ma
   if (error) throw error;
   return new Map((data ?? []).map((row) => [row.user_id as string, row.exercises as number]));
 }
+
+/** 10 秒ごとの記録の数（利用者・日ごと）。データベースの関数 epoch_daily_counts の結果。 */
+export type EpochDailyCount = { user_id: string; date: string; epochs: number; walking: number; life: number };
+
+/** [from]〜[to] の日の、10 秒ごとの記録の数（0〜5 時を除く）。数えるのはデータベースの中で行う。 */
+export async function fetchEpochDailyCounts(supabase: Client, from: string, to: string): Promise<EpochDailyCount[]> {
+  const { data, error } = await supabase.rpc("epoch_daily_counts", { p_from: from, p_to: to });
+  if (error) throw error;
+  return (data ?? []) as EpochDailyCount[];
+}
+
+/** 揺れの強さの分布の1つの箱（bin = 切り捨てた mg。200 は 200mg 以上）。 */
+export type EnmoBin = { bin: number; epochs: number };
+
+/** [from]〜[to] の日の、歩いていない区切りの揺れの分布。userId を省くと全員分。 */
+export async function fetchEnmoHistogram(
+  supabase: Client,
+  from: string,
+  to: string,
+  userId?: string,
+): Promise<EnmoBin[]> {
+  const { data, error } = await supabase.rpc("enmo_histogram", { p_from: from, p_to: to, p_user: userId ?? null });
+  if (error) throw error;
+  return (data ?? []) as EnmoBin[];
+}

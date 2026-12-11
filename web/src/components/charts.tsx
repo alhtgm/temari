@@ -214,3 +214,71 @@ export function EnmoChart({ epochs }: { epochs: Epoch[] }) {
     </figure>
   );
 }
+
+/**
+ * 揺れの強さの分布（歩いていない 10 秒の区切りが、どの強さに何件あったか）。
+ *
+ * 静かにしている区切り（0〜数 mg）がとても多く、そのまま描くと他が見えなくなるので、
+ * 縦の上限を「5mg 以上の箱のうち最も多い数」に合わせ、はみ出した箱は上の端で切って件数を書く。
+ * しきい値より右（家のことになる側）は若竹の斜線、左は灰色。今のしきい値は朱の点線、試算の値は藍の実線。
+ */
+export function EnmoHistogram({ bins, current, simulated }: { bins: { bin: number; epochs: number }[]; current: number; simulated: number }) {
+  const total = bins.reduce((s, b) => s + b.epochs, 0);
+  if (total === 0) {
+    return <p className="py-10 text-center text-sm text-muted">この期間の 10 秒ごとの記録はありません</p>;
+  }
+  const W = 960;
+  const H = 200;
+  const BINS = 201; // 0〜200mg（200 は 200mg 以上）
+  const counts = Array.from({ length: BINS }, (_, i) => bins.find((b) => b.bin === i)?.epochs ?? 0);
+  const yMax = Math.max(1, ...counts.slice(5)) * 1.1;
+  const bw = W / BINS;
+  const x = (mg: number) => (mg / BINS) * W;
+  const clipped = counts.map((c, i) => ({ c, i })).filter(({ c }) => c > yMax);
+  return (
+    <figure className="w-full">
+      <svg viewBox={`0 0 ${W} ${H + 22}`} className="h-60 w-full" role="img"
+        aria-label={`揺れの強さの分布。全 ${total} 件。今のしきい値 ${current}mg、試算のしきい値 ${simulated}mg`}>
+        <defs>
+          <pattern id="hatch-hist" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="4" height="4" className="fill-green-soft" />
+            <line x1="0" y1="0" x2="0" y2="4" className="stroke-green" strokeWidth="1.6" />
+          </pattern>
+        </defs>
+        {counts.map((c, i) => {
+          if (c === 0) return null;
+          const h = Math.min(H, (c / yMax) * H);
+          return (
+            <rect key={i} x={i * bw} y={H - h} width={Math.max(bw - 0.5, 0.5)} height={h}
+              fill={i >= simulated ? "url(#hatch-hist)" : undefined} className={i >= simulated ? "" : "fill-muted/40"}>
+              <title>{i === 200 ? "200mg 以上" : `${i}〜${i + 1}mg`}: {c.toLocaleString()}件</title>
+            </rect>
+          );
+        })}
+        {clipped.slice(0, 3).map(({ c, i }) => (
+          <text key={`clip-${i}`} x={i * bw + bw + 2} y={10 + (i % 3) * 11} className="fill-muted text-[10px]">
+            ↑{i}mg: {c.toLocaleString()}件
+          </text>
+        ))}
+        <line x1={x(current)} x2={x(current)} y1="0" y2={H} className="stroke-vermilion" strokeWidth="2" strokeDasharray="5 4" />
+        {simulated !== current && (
+          <line x1={x(simulated)} x2={x(simulated)} y1="0" y2={H} className="stroke-primary" strokeWidth="2" />
+        )}
+        <line x1="0" x2={W} y1={H} y2={H} className="stroke-muted" strokeWidth="1" />
+        {[0, 25, 50, 75, 100, 125, 150, 175, 200].map((mg) => (
+          <text key={mg} x={x(mg) + (mg === 0 ? 0 : -6)} y={H + 16} className="fill-muted text-[11px]">
+            {mg === 200 ? "200+" : mg}
+          </text>
+        ))}
+      </svg>
+      <figcaption className="mt-2 flex flex-wrap gap-4 text-xs text-muted">
+        <span>横: 揺れの強さ（mg）・縦: 区切りの数（全 {total.toLocaleString()} 件）</span>
+        <Legend swatch={<rect width="14" height="14" fill="url(#hatch-hist)" rx="3" />} text="家のことになる側（斜線）" />
+        <Legend swatch={<line x1="0" x2="14" y1="7" y2="7" className="stroke-vermilion" strokeWidth="2" strokeDasharray="3 2" />} text={`今のしきい値 ${current}mg（点線）`} />
+        {simulated !== current && (
+          <Legend swatch={<line x1="0" x2="14" y1="7" y2="7" className="stroke-primary" strokeWidth="2" />} text={`試算のしきい値 ${simulated}mg（実線）`} />
+        )}
+      </figcaption>
+    </figure>
+  );
+}

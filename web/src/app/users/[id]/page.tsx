@@ -4,6 +4,7 @@ import { EnmoChart, StackedBarChart, type Bar } from "@/components/charts";
 import { Header, NotStaff } from "@/components/header";
 import {
   BLOCKS,
+  EPOCH_SECONDS,
   LIFE_ENMO_THRESHOLD_MG,
   STALE_MINUTES,
   addDays,
@@ -20,9 +21,6 @@ import {
 import { fetchBlocks, fetchEpochs, fetchExercises, fetchUser, requireStaff } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
-
-/** 10 秒ごとの記録 1 件の長さ（秒）。アプリの SensingConfig.EPOCH_SECONDS と同じ。 */
-const EPOCH_SECONDS = 10;
 
 /**
  * 利用者詳細: 指定日の時間帯別・週間推移・10 秒ごとの加速度（ENMO）。
